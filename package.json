@@ -1,0 +1,9 @@
+{
+  "name": "yearbook-art-vote",
+  "private": true,
+  "description": "Static yearbook art voting site (GitHub Pages) with a Google Sheets backend.",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "start": "python3 -m http.server 8080"
+  }
+}

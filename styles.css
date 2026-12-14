@@ -1,0 +1,213 @@
+:root {
+  --paper: #f6f1e7;
+  --paper-deep: #ece4d3;
+  --ink: #1d1a16;
+  --ink-soft: #5b5348;
+  --accent: #c8102e;      /* selection + primary action */
+  --success: #1f6f43;
+  --error: #b3261e;
+  --rule: #d6ccb8;
+
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+
+  --text-hero: clamp(2.6rem, 1.2rem + 6vw, 5.5rem);
+  --space-section: clamp(2.5rem, 2rem + 3vw, 5rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration: 220ms;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  background-image: radial-gradient(rgba(0, 0, 0, 0.035) 1px, transparent 1px);
+  background-size: 4px 4px;
+  color: var(--ink);
+  font: 400 1rem/1.55 var(--font-body);
+}
+
+.masthead {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--space-section) 1.25rem 2rem;
+  border-bottom: 3px double var(--ink);
+}
+
+.kicker {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  color: var(--accent);
+}
+
+h1 {
+  margin: 0.2em 0 0.15em;
+  font: 800 var(--text-hero)/0.95 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.intro { max-width: 38rem; font-size: 1.15rem; color: var(--ink-soft); margin: 0 0 1rem; }
+
+.deadline {
+  display: inline-block;
+  margin: 0;
+  padding: 0.35rem 0.8rem;
+  border: 1.5px solid var(--ink);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.deadline[data-state='closed'] { background: var(--ink); color: var(--paper); }
+
+main { max-width: 72rem; margin: 0 auto; padding: 0 1.25rem var(--space-section); }
+
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+
+.section-label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 2.5rem 0 1.25rem;
+  font: 500 1.6rem/1.2 var(--font-display);
+}
+.section-label span { font: 600 0.85rem var(--font-body); color: var(--accent); letter-spacing: 0.1em; }
+
+.gallery {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  /* Every artwork gets an identical frame so no entry is favored. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr));
+  gap: 1.75rem 1.25rem;
+}
+
+.card { position: relative; }
+.card input { position: absolute; opacity: 0; pointer-events: none; }
+
+.card label {
+  display: block;
+  cursor: pointer;
+  background: #fff;
+  padding: 0.6rem 0.6rem 0.8rem;
+  box-shadow: 0 1px 0 var(--rule), 0 8px 18px -12px rgba(29, 26, 22, 0.45);
+  transition: transform var(--duration) var(--ease-out), box-shadow var(--duration) var(--ease-out);
+}
+.card label:hover { transform: translateY(-3px) rotate(-0.4deg); }
+
+.card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--paper-deep);
+}
+
+.caption { display: flex; gap: 0.6rem; align-items: baseline; padding-top: 0.6rem; font-weight: 600; }
+.caption .num { font: 800 1.1rem var(--font-display); color: var(--ink-soft); }
+
+.card input:checked + label {
+  box-shadow: 0 0 0 3px var(--accent), 0 14px 26px -14px rgba(200, 16, 46, 0.6);
+  transform: translateY(-3px);
+}
+.card input:checked + label .num { color: var(--accent); }
+.card input:checked + label::after {
+  content: 'My pick';
+  position: absolute;
+  top: -0.7rem;
+  right: 0.8rem;
+  padding: 0.15rem 0.6rem;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.card input:focus-visible + label { outline: 3px solid var(--ink); outline-offset: 4px; }
+.card input:disabled + label { cursor: default; }
+.card input:disabled + label:hover { transform: none; }
+
+.zoom {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  padding: 0.25rem 0.6rem;
+  border: 0;
+  background: rgba(29, 26, 22, 0.75);
+  color: #fff;
+  font: 600 0.75rem var(--font-body);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--duration) var(--ease-out);
+}
+.card:hover .zoom, .zoom:focus-visible { opacity: 1; }
+@media (hover: none) { .zoom { opacity: 1; } }
+
+.voter-set { max-width: 40rem; }
+.fields { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+
+label { font-weight: 600; font-size: 0.9rem; }
+input[type='text'], input[type='email'] {
+  display: block;
+  width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.7rem 0.8rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 0;
+  background: #fff;
+  font: 400 1rem var(--font-body);
+  color: var(--ink);
+}
+input[type='text']:focus, input[type='email']:focus { outline: 3px solid var(--accent); outline-offset: 1px; }
+
+.fineprint { font-size: 0.85rem; color: var(--ink-soft); }
+
+button[type='submit'] {
+  margin-top: 0.5rem;
+  padding: 0.9rem 1.8rem;
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+  font: 600 1.05rem var(--font-body);
+  cursor: pointer;
+  box-shadow: 4px 4px 0 var(--ink);
+  transition: transform 120ms var(--ease-out), box-shadow 120ms var(--ease-out);
+}
+button[type='submit']:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+button[type='submit']:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+button[type='submit']:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+button[type='submit']:disabled { background: var(--ink-soft); cursor: not-allowed; box-shadow: none; }
+
+.message { min-height: 1.5em; font-weight: 600; }
+.message[data-tone='error'] { color: var(--error); }
+.message[data-tone='success'] { color: var(--success); }
+
+dialog {
+  border: 0;
+  padding: 1rem;
+  max-width: min(92vw, 60rem);
+  background: #fff;
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.5);
+}
+dialog::backdrop { background: rgba(29, 26, 22, 0.7); }
+dialog figure { margin: 0; }
+dialog img { display: block; max-width: 100%; max-height: 75vh; margin: 0 auto; }
+dialog figcaption { padding-top: 0.6rem; font: 500 1.2rem var(--font-display); }
+.ghost {
+  margin-top: 0.6rem;
+  padding: 0.4rem 1rem;
+  border: 1.5px solid var(--ink);
+  background: transparent;
+  font: 600 0.9rem var(--font-body);
+  cursor: pointer;
+}
+.ghost:hover { background: var(--ink); color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}

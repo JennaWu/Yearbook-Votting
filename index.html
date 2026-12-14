@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>Yearbook Art Vote</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,800&family=DM+Sans:wght@400;600&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js" defer></script>
+  <script src="vote-logic.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <p class="kicker">Class Yearbook</p>
+    <h1 id="page-title">Yearbook Art Vote</h1>
+    <p class="intro" id="intro"></p>
+    <p class="deadline" id="deadline" aria-live="polite">Checking voting status…</p>
+  </header>
+
+  <main>
+    <form id="vote-form" novalidate>
+      <fieldset class="gallery-set">
+        <legend class="section-label"><span>01</span> Choose your favorite</legend>
+        <ol class="gallery" id="gallery"></ol>
+      </fieldset>
+
+      <fieldset class="voter-set">
+        <legend class="section-label"><span>02</span> Sign your ballot</legend>
+        <div class="fields">
+          <label>Your name
+            <input type="text" name="name" id="name" autocomplete="name" maxlength="80" required>
+          </label>
+          <label>Your email
+            <input type="email" name="email" id="email" autocomplete="email" maxlength="254" required>
+          </label>
+        </div>
+        <p class="fineprint">One vote per email. Your name and email are seen only by the organizers.</p>
+        <button type="submit" id="submit" disabled>Cast my vote</button>
+        <p class="message" id="message" role="status" aria-live="polite"></p>
+      </fieldset>
+    </form>
+  </main>
+
+  <dialog id="viewer" aria-labelledby="viewer-title">
+    <figure>
+      <img id="viewer-img" alt="">
+      <figcaption id="viewer-title"></figcaption>
+    </figure>
+    <button type="button" id="viewer-close" class="ghost">Close</button>
+  </dialog>
+</body>
+</html>
