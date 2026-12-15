@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>Artwork admin · Yearbook Art Vote</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,800&family=DM+Sans:wght@400;600&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js" defer></script>
+  <script src="vote-logic.js" defer></script>
+  <script src="api.js" defer></script>
+  <script src="admin.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <p class="kicker">Organizers only</p>
+    <h1>Artwork admin</h1>
+    <p class="intro">Upload the image, title and artist for each artwork on the ballot. Voters see changes the next time they open the voting page.</p>
+    <a class="back-link" href="./">← Back to the voting page</a>
+  </header>
+
+  <main>
+    <section id="login" class="login-panel" aria-labelledby="login-heading">
+      <h2 id="login-heading" class="section-label"><span>01</span> Log in</h2>
+      <form id="login-form" novalidate>
+        <div class="fields">
+          <label>Username
+            <input type="text" name="username" autocomplete="username" maxlength="80" required>
+          </label>
+          <label>Password
+            <input type="password" name="password" autocomplete="current-password" maxlength="200" required>
+          </label>
+        </div>
+        <button type="submit" id="login-submit">Log in</button>
+        <p class="message" id="login-message" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section id="panel" aria-labelledby="panel-heading" hidden>
+      <div class="panel-head">
+        <h2 id="panel-heading" class="section-label"><span>02</span> Ballot artwork</h2>
+        <button type="button" id="logout" class="ghost">Log out</button>
+      </div>
+      <p class="fineprint">Pick an image (JPG, PNG or WebP), check the preview, then press Save. Images are resized to 1200&nbsp;px before upload. Saving without a new image only updates the title and artist.</p>
+      <p class="message" id="panel-message" role="status" aria-live="polite"></p>
+      <fieldset id="slots-set" disabled>
+        <legend class="visually-hidden">Artwork slots</legend>
+        <ol class="slots" id="slots"></ol>
+      </fieldset>
+    </section>
+  </main>
+</body>
+</html>

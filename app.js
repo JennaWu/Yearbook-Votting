@@ -3,8 +3,12 @@
 
   const config = window.VOTE_CONFIG;
   const logic = window.VoteLogic;
+  const api = window.VoteApi;
   const $ = (id) => document.getElementById(id);
-  const isConfigured = /^https:\/\/script\.google\.com\//.test(config.scriptUrl);
+  const isConfigured = logic.isBackendUrl(config.scriptUrl);
+
+  /** Current ballot entries: config.js defaults, replaced once the admin's artwork has loaded. */
+  let artworks = config.artworks;
 
   function setMessage(text, tone) {
     const el = $('message');
@@ -22,6 +26,10 @@
     $('intro').textContent = config.intro;
   }
 
+  function captionText(art) {
+    return art.artist ? art.title + ' — ' + art.artist : art.title;
+  }
+
   function buildCard(art) {
     const item = document.createElement('li');
     item.className = 'card';
@@ -33,7 +41,7 @@
     label.htmlFor = input.id;
 
     const img = document.createElement('img');
-    Object.assign(img, { src: art.file, alt: art.title, loading: 'lazy', width: 600, height: 450 });
+    Object.assign(img, { id: 'art-img-' + art.id, alt: '', loading: 'lazy', width: 600, height: 450 });
 
     const caption = document.createElement('span');
     caption.className = 'caption';
@@ -41,25 +49,40 @@
     num.className = 'num';
     num.textContent = String(art.id).padStart(2, '0');
     const title = document.createElement('span');
-    title.textContent = art.artist ? art.title + ' — ' + art.artist : art.title;
+    title.id = 'art-title-' + art.id;
     caption.append(num, title);
     label.append(img, caption);
 
     const zoom = document.createElement('button');
     zoom.type = 'button';
     zoom.className = 'zoom';
+    zoom.id = 'art-zoom-' + art.id;
     zoom.textContent = 'View larger';
-    zoom.setAttribute('aria-label', 'View ' + art.title + ' larger');
-    zoom.addEventListener('click', () => openViewer(art));
+    zoom.addEventListener('click', () => openViewer(art.id));
 
     item.append(input, label, zoom);
     return item;
   }
 
-  function openViewer(art) {
+  /** Fills a card's image and caption from the current artwork data. */
+  function updateCard(art) {
+    Object.assign($('art-img-' + art.id), { src: art.file, alt: art.title });
+    $('art-title-' + art.id).textContent = captionText(art);
+    $('art-zoom-' + art.id).setAttribute('aria-label', 'View ' + art.title + ' larger');
+  }
+
+  function showArtworks(list) {
+    artworks = list;
+    artworks.forEach(updateCard);
+    $('gallery').removeAttribute('aria-busy');
+  }
+
+  function openViewer(artId) {
+    const art = artworks.find((a) => a.id === artId);
+    if (!art) return;
     $('viewer-img').src = art.file;
     $('viewer-img').alt = art.title;
-    $('viewer-title').textContent = art.title;
+    $('viewer-title').textContent = captionText(art);
     $('viewer').showModal();
   }
 
@@ -80,13 +103,25 @@
       return;
     }
     try {
-      const res = await fetch(config.scriptUrl + '?action=status');
-      const body = await res.json();
+      const body = await api.getJson(config.scriptUrl + '?action=status');
       if (!body.ok) throw new Error(body.error || 'Bad status response');
       setOpen(body.data.isOpen, body.data.deadline);
     } catch (err) {
       console.error('Could not load voting status', err);
       $('deadline').textContent = 'Could not reach the voting server. Please refresh in a moment.';
+    }
+  }
+
+  /** Loads the artwork the admin uploaded; falls back to config.js images if that fails. */
+  async function loadArtworks() {
+    if (!isConfigured) return showArtworks(config.artworks);
+    try {
+      const body = await api.getJson(config.scriptUrl + '?action=artworks');
+      if (!body.ok) throw new Error(body.error || 'Bad artworks response');
+      showArtworks(logic.mergeArtworks(config.artworks, body.data.artworks));
+    } catch (err) {
+      console.error('Could not load artwork from the server; showing defaults', err);
+      showArtworks(config.artworks);
     }
   }
 
@@ -97,16 +132,6 @@
       email: String(data.get('email') || ''),
       artId: Number(data.get('artId')),
     };
-  }
-
-  async function sendBallot(ballot) {
-    // text/plain avoids a CORS preflight, which Apps Script cannot answer.
-    const res = await fetch(config.scriptUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(ballot),
-    });
-    return res.json();
   }
 
   async function submitVote(event) {
@@ -122,7 +147,7 @@
     $('submit').disabled = true;
     setMessage('Sending your vote…', '');
     try {
-      const body = await sendBallot(ballot);
+      const body = await api.postJson(config.scriptUrl, ballot);
       if (!body.ok) {
         $('submit').disabled = false;
         return setMessage(body.error, 'error');
@@ -138,9 +163,11 @@
   }
 
   renderHeader();
+  $('gallery').setAttribute('aria-busy', 'true');
   config.artworks.forEach((art) => $('gallery').append(buildCard(art)));
   $('vote-form').addEventListener('submit', submitVote);
   $('viewer-close').addEventListener('click', () => $('viewer').close());
   $('viewer').addEventListener('click', (e) => { if (e.target === $('viewer')) $('viewer').close(); });
   loadStatus();
+  loadArtworks();
 })();
