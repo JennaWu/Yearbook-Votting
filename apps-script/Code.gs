@@ -17,6 +17,13 @@ const DEADLINE_ISO = '2027-01-15T23:59:00-08:00';
 /** Number of artworks on the ballot (IDs 1..ART_COUNT). Must match config.js. */
 const ART_COUNT = 10;
 
+/**
+ * Default organizer login for admin.html. This file is public on GitHub, so anyone can read these.
+ * To use a private password instead, set ADMIN_USERNAME / ADMIN_PASSWORD in Script Properties: they override these.
+ */
+const DEFAULT_ADMIN_USERNAME = 'admin';
+const DEFAULT_ADMIN_PASSWORD = 'admin';
+
 // ===== Internals =============================================================
 
 const VOTES_SHEET = 'Votes';
@@ -165,8 +172,8 @@ function adminLogin(payload) {
 /** Returns an error message, or null when the username and password match Script Properties. */
 function checkAdmin(payload) {
   const props = PropertiesService.getScriptProperties();
-  const expectedUser = (props.getProperty('ADMIN_USERNAME') || '').trim();
-  const expectedPassword = props.getProperty('ADMIN_PASSWORD') || '';
+  const expectedUser = (props.getProperty('ADMIN_USERNAME') || DEFAULT_ADMIN_USERNAME).trim();
+  const expectedPassword = props.getProperty('ADMIN_PASSWORD') || DEFAULT_ADMIN_PASSWORD;
   if (!expectedUser || !expectedPassword) {
     return 'Admin login is not set up yet. Add ADMIN_USERNAME and ADMIN_PASSWORD in Apps Script → Project Settings → Script Properties.';
   }

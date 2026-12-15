@@ -32,8 +32,9 @@ tests/                                           ← npm test
 5. Click **Deploy**, approve the permissions, and copy the **Web app URL** (ends in `/exec`).
 6. Optional: in the editor choose the `installDeadlineTrigger` function and press **Run** once.
    The *Results* tab will then build itself automatically when voting closes.
-7. Set the organizer login: **Project Settings** (gear icon) → **Script Properties** → **Add script property**:
-   `ADMIN_USERNAME` and `ADMIN_PASSWORD` (use a long password). Only people who can open the script can see them.
+7. Organizer login: the default is username **admin**, password **admin** (set in `Code.gs`, which is public).
+   To use a private password, go to **Project Settings** (gear icon) → **Script Properties** and add
+   `ADMIN_USERNAME` and `ADMIN_PASSWORD`. They replace the default immediately, with no redeploy needed.
 
 > If you later change `Code.gs` (e.g. move the deadline), use **Deploy → Manage deployments → Edit → Version: New version**
 > so the URL stays the same. The artwork upload uses Google Drive, so the first time you deploy a version with it,
@@ -49,7 +50,7 @@ Edit `config.js`:
 ### Upload the artwork (organizers)
 
 Open the site, click **Organizer login** at the bottom (or go to `…/admin.html`), and log in with the
-`ADMIN_USERNAME` / `ADMIN_PASSWORD` from step 7. For each of the 10 slots: choose an image (JPG, PNG or WebP),
+login from step 7 (default **admin** / **admin**). For each of the 10 slots: choose an image (JPG, PNG or WebP),
 check the preview, type the title and artist, and press **Save**. Images are resized to 1200 px in the browser,
 stored in a Drive folder called **Yearbook Vote Artwork**, and titles go to the Sheet's **Artworks** tab.
 Voters see the new artwork when they reload the page. Slots you don't fill keep their placeholder from `config.js`.

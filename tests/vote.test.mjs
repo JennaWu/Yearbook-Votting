@@ -224,9 +224,16 @@ test('admin: login succeeds only with the configured username and password', () 
   assert.match(api.adminLogin({ username: 'teacher' }).error, /Wrong/);
 });
 
-test('admin: login is refused when no admin account is set up', () => {
+test('admin: without Script Properties the default admin/admin login works', () => {
   const { api } = loadBackend({ admin: {} });
-  assert.match(api.adminLogin(LOGIN).error, /not set up/);
+  assert.equal(api.adminLogin({ username: 'admin', password: 'admin' }).ok, true);
+  assert.equal(api.adminLogin(LOGIN).ok, false);
+});
+
+test('admin: Script Properties override the default login', () => {
+  const { api } = loadBackend();
+  assert.equal(api.adminLogin({ username: 'admin', password: 'admin' }).ok, false);
+  assert.equal(api.adminLogin(LOGIN).ok, true);
 });
 
 test('admin: wrong passwords are slowed down but can never lock the real admin out', () => {
