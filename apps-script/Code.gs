@@ -273,7 +273,7 @@ function saveArtwork(payload, now) {
  */
 function listArtworks() {
   const version = PropertiesService.getScriptProperties().getProperty(ARTWORKS_VERSION_PROPERTY) || '0';
-  const prefix = 'artworks-v' + version;
+  const prefix = 'artworks-n' + ART_COUNT + '-v' + version; // new key when the slot count changes
   const cache = CacheService.getScriptCache();
   const cached = readCachedJson(cache, prefix);
   if (cached) return cached;
