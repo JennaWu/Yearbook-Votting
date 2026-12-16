@@ -11,7 +11,7 @@ A public voting page for picking the favorite of 11 yearbook artworks.
 ```
 index.html  styles.css  app.js  vote-logic.js   ← the website
 config.js                                        ← your settings: backend URL, titles, image files
-images/01.svg … 11.svg                           ← placeholders; replace with the real artwork
+images/01.jpg … 11.jpg                           ← the 11 covers (resized from yearbook-cover/)
 apps-script/Code.gs                              ← the Google Sheet backend (deadline lives here)
 tests/                                           ← npm test
 ```
@@ -32,32 +32,22 @@ tests/                                           ← npm test
 5. Click **Deploy**, approve the permissions, and copy the **Web app URL** (ends in `/exec`).
 6. Optional: in the editor choose the `installDeadlineTrigger` function and press **Run** once.
    The *Results* tab will then build itself automatically when voting closes.
-7. Organizer login: the default is username **admin**, password **admin** (set in `Code.gs`, which is public).
-   To use a private password, go to **Project Settings** (gear icon) → **Script Properties** and add
-   `ADMIN_USERNAME` and `ADMIN_PASSWORD`. They replace the default immediately, with no redeploy needed.
 
 > If you later change `Code.gs` (e.g. move the deadline), use **Deploy → Manage deployments → Edit → Version: New version**
-> so the URL stays the same. The artwork upload uses Google Drive, so the first time you deploy a version with it,
-> pick any function (e.g. `onOpen`) in the editor and press **Run** once to approve the new Drive permission.
+> so the URL stays the same.
 
 ### 2. Configure the website
 
 Edit `config.js`:
 
 - `scriptUrl` → paste the Web app URL.
-- `artworks` → default titles and placeholder images. Keep exactly 11 entries (ids 1–11).
+- `artworks` → titles, artists and image files. Keep exactly 11 entries (ids 1–11).
 
-### Upload the artwork (organizers)
+### Change the artwork
 
-**First time only:** the script owner opens the Apps Script editor, picks **authorizeDrive** in the function
-menu, presses **Run** and clicks **Allow**. Until then uploads fail with *Could not save the image to Google Drive*.
-
-Open the site, click **Organizer login** at the bottom (or go to `…/admin.html`), and log in with the
-login from step 7 (default **admin** / **admin**). For each of the 11 slots: choose an image (JPG, PNG or WebP),
-check the preview, type the title and artist, and press **Save**. Images are resized to 1200 px in the browser,
-stored in a Drive folder called **Yearbook Vote Artwork**, and titles go to the Sheet's **Artworks** tab.
-Voters see the new artwork when they reload the page. Slots you don't fill keep their placeholder from `config.js`.
-Each wrong password makes the server wait 2 seconds, which slows down anyone guessing.
+Put the originals in `yearbook-cover/` (named `1.jpg` … `11.jpg`; this folder is not committed), then make
+web-sized copies, e.g. `convert yearbook-cover/1.jpg -auto-orient -resize '1600x1600>' -strip -quality 82 images/01.jpg`.
+Rotate any photo that was taken sideways (`-rotate -90`). Edit titles and artists in `config.js`, then commit and push.
 
 ### 3. Publish on GitHub Pages
 

@@ -7,8 +7,7 @@
   const $ = (id) => document.getElementById(id);
   const isConfigured = logic.isBackendUrl(config.scriptUrl);
 
-  /** Current ballot entries: config.js defaults, replaced once the admin's artwork has loaded. */
-  let artworks = config.artworks;
+  const artworks = config.artworks;
 
   function setMessage(text, tone) {
     const el = $('message');
@@ -41,7 +40,7 @@
     label.htmlFor = input.id;
 
     const img = document.createElement('img');
-    Object.assign(img, { id: 'art-img-' + art.id, alt: '', loading: 'lazy', width: 600, height: 450 });
+    Object.assign(img, { id: 'art-img-' + art.id, alt: '', loading: 'lazy', width: 450, height: 600 });
 
     const caption = document.createElement('span');
     caption.className = 'caption';
@@ -69,12 +68,6 @@
     Object.assign($('art-img-' + art.id), { src: art.file, alt: art.title });
     $('art-title-' + art.id).textContent = captionText(art);
     $('art-zoom-' + art.id).setAttribute('aria-label', 'View ' + art.title + ' larger');
-  }
-
-  function showArtworks(list) {
-    artworks = list;
-    artworks.forEach(updateCard);
-    $('gallery').removeAttribute('aria-busy');
   }
 
   function openViewer(artId) {
@@ -109,19 +102,6 @@
     } catch (err) {
       console.error('Could not load voting status', err);
       $('deadline').textContent = 'Could not reach the voting server. Please refresh in a moment.';
-    }
-  }
-
-  /** Loads the artwork the admin uploaded; falls back to config.js images if that fails. */
-  async function loadArtworks() {
-    if (!isConfigured) return showArtworks(config.artworks);
-    try {
-      const body = await api.getJson(config.scriptUrl + '?action=artworks');
-      if (!body.ok) throw new Error(body.error || 'Bad artworks response');
-      showArtworks(logic.mergeArtworks(config.artworks, body.data.artworks));
-    } catch (err) {
-      console.error('Could not load artwork from the server; showing defaults', err);
-      showArtworks(config.artworks);
     }
   }
 
@@ -163,11 +143,10 @@
   }
 
   renderHeader();
-  $('gallery').setAttribute('aria-busy', 'true');
-  config.artworks.forEach((art) => $('gallery').append(buildCard(art)));
+  artworks.forEach((art) => $('gallery').append(buildCard(art)));
+  artworks.forEach(updateCard);
   $('vote-form').addEventListener('submit', submitVote);
   $('viewer-close').addEventListener('click', () => $('viewer').close());
   $('viewer').addEventListener('click', (e) => { if (e.target === $('viewer')) $('viewer').close(); });
   loadStatus();
-  loadArtworks();
 })();

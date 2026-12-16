@@ -102,8 +102,8 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
+  aspect-ratio: 3 / 4;
+  object-fit: contain;
   background: var(--paper-deep);
 }
 
