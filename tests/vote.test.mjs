@@ -88,7 +88,7 @@ function loadBackend({ admin = { ADMIN_USERNAME: 'teacher', ADMIN_PASSWORD: 's3c
   const src = readFileSync(new URL('../apps-script/Code.gs', import.meta.url), 'utf8');
   vm.runInContext(src + '\nthis.api = { recordVote, validateVote, sanitizeCell, tallyVotes, getStatus, parsePayload,'
     + ' handlePost, adminLogin, saveArtwork, listArtworks };', context);
-  return { api: context.api, rows, tabs, files, props, stats };
+  return { api: context.api, rows, tabs, files, props, stats, context };
 }
 
 const OPEN = new Date('2027-01-01T00:00:00Z');
@@ -108,6 +108,7 @@ test('client: accepts a complete ballot', () => {
 test('client: rejects missing artwork, name, or bad email', () => {
   assert.match(logic.validateBallot({ ...goodVote, artId: 0 }, 10), /artwork/);
   assert.match(logic.validateBallot({ ...goodVote, artId: 11 }, 10), /artwork/);
+  assert.equal(logic.validateBallot({ ...goodVote, artId: 11 }, 11), null);
   assert.match(logic.validateBallot({ ...goodVote, name: '   ' }, 10), /name/);
   assert.match(logic.validateBallot({ ...goodVote, email: 'not-an-email' }, 10), /email/);
 });
@@ -209,7 +210,7 @@ test('server: tallies and ranks votes, ignoring bad ids', () => {
   const { api } = loadBackend();
   const rows = [[0, 'a', 'a@x.co', 4], [0, 'b', 'b@x.co', 4], [0, 'c', 'c@x.co', 2], [0, 'd', 'd@x.co', 42]];
   const ranking = api.tallyVotes(rows);
-  assert.equal(ranking.length, 10);
+  assert.equal(ranking.length, 11);
   assert.deepEqual({ ...ranking[0] }, { artId: 4, votes: 2 });
   assert.deepEqual({ ...ranking[1] }, { artId: 2, votes: 1 });
   assert.equal(ranking.reduce((s, r) => s + r.votes, 0), 3);
@@ -267,10 +268,27 @@ test('admin: saves an artwork image to Drive and lists it publicly', () => {
   assert.deepEqual([...tabs.Artworks.getRange(3, 1, 1, 4).getValues()[0]], [2, 'Sunrise', 'A. Chen', 'file-1']);
 
   const listed = api.listArtworks();
-  assert.equal(listed.length, 10);
+  assert.equal(listed.length, 11);
   assert.deepEqual({ ...listed[1] }, { id: 2, title: 'Sunrise', artist: 'A. Chen',
     image: 'data:image/jpeg;base64,' + IMAGE_BASE64 });
   assert.deepEqual({ ...listed[0] }, { id: 1, title: '', artist: '', image: null });
+});
+
+test('admin: the 11th artwork slot can be saved', () => {
+  const { api, tabs } = loadBackend();
+  assert.equal(api.saveArtwork(upload({ artId: 11 }), OPEN).ok, true);
+  assert.equal(tabs.Artworks.getRange(12, 1, 1, 4).getValues()[0][3], 'file-1');
+  assert.equal(api.saveArtwork(upload({ artId: 12 }), OPEN).ok, false);
+});
+
+test('admin: a Drive failure explains itself and leaves the sheet untouched', () => {
+  const { api, tabs, context } = loadBackend();
+  context.DriveApp.getFolderById = () => { throw new Error('You do not have permission to call DriveApp.getFolderById'); };
+  context.DriveApp.createFolder = () => { throw new Error('You do not have permission to call DriveApp.createFolder'); };
+  const saved = api.saveArtwork(upload(), OPEN);
+  assert.equal(saved.ok, false);
+  assert.match(saved.error, /Google Drive: You do not have permission/);
+  assert.equal(tabs.Artworks, undefined);
 });
 
 test('admin: replacing an image trashes the old Drive file; text-only saves keep it', () => {
@@ -285,7 +303,7 @@ test('admin: replacing an image trashes the old Drive file; text-only saves keep
 test('admin: rejects uploads that are not logged in or invalid', () => {
   const { api, files } = loadBackend();
   assert.match(api.saveArtwork(upload({ password: 'nope' }), OPEN).error, /Wrong/);
-  assert.match(api.saveArtwork(upload({ artId: 11 }), OPEN).error, /artwork number/);
+  assert.match(api.saveArtwork(upload({ artId: 12 }), OPEN).error, /artwork number/);
   assert.match(api.saveArtwork(upload({ title: ' ' }), OPEN).error, /title/);
   assert.match(api.saveArtwork(upload({ image: { mimeType: 'image/svg+xml', data: IMAGE_BASE64 } }), OPEN).error, /JPG/);
   assert.match(api.saveArtwork(upload({ image: { mimeType: 'constructor', data: IMAGE_BASE64 } }), OPEN).error, /JPG/);

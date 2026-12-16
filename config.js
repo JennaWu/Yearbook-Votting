@@ -4,9 +4,9 @@ window.VOTE_CONFIG = Object.freeze({
   scriptUrl: 'https://script.google.com/macros/s/AKfycbxAk1FK0RXM6ACgIr97PoyCg3Estl8N6xR6PVRxsV0Ff9QMxBr1VDewYmDZpaS31LmWgg/exec',
 
   title: 'Yearbook Art Vote',
-  intro: 'Ten pieces made the shortlist. Pick the one you want in the yearbook.',
+  intro: 'Eleven pieces made the shortlist. Pick the one you want in the yearbook.',
 
-  // Exactly 10 entries; ids 1–10 must match ART_COUNT in apps-script/Code.gs.
+  // Exactly 11 entries; ids 1–11 must match ART_COUNT in apps-script/Code.gs.
   // Put image files in the images/ folder and update "file" to match (e.g. images/01.jpg).
   artworks: Object.freeze([
     { id: 1, title: 'Artwork 1', artist: '', file: 'images/01.svg' },
@@ -19,5 +19,6 @@ window.VOTE_CONFIG = Object.freeze({
     { id: 8, title: 'Artwork 8', artist: '', file: 'images/08.svg' },
     { id: 9, title: 'Artwork 9', artist: '', file: 'images/09.svg' },
     { id: 10, title: 'Artwork 10', artist: '', file: 'images/10.svg' },
+    { id: 11, title: 'Artwork 11', artist: '', file: 'images/11.svg' },
   ]),
 });

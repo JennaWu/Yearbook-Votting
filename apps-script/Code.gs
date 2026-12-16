@@ -15,7 +15,7 @@
 const DEADLINE_ISO = '2027-01-15T23:59:00-08:00';
 
 /** Number of artworks on the ballot (IDs 1..ART_COUNT). Must match config.js. */
-const ART_COUNT = 10;
+const ART_COUNT = 11;
 
 /**
  * Default organizer login for admin.html. This file is public on GitHub, so anyone can read these.
@@ -236,7 +236,16 @@ function saveArtwork(payload, now) {
   const artist = textField(payload.artist).trim();
 
   // The slow Drive upload happens before taking the script lock, so it never makes votes wait.
-  const newFileId = payload.image ? createImageFile(artId, payload.image) : '';
+  let newFileId = '';
+  if (payload.image) {
+    try {
+      newFileId = createImageFile(artId, payload.image);
+    } catch (err) {
+      // Usually the script owner has not yet approved Google Drive access (press Run once in the editor).
+      console.error('Saving artwork image to Drive failed', artId, err);
+      return failure('Could not save the image to Google Drive: ' + (err && err.message ? err.message : String(err)));
+    }
+  }
   let replacedFileId = '';
   let result;
   try {
@@ -347,6 +356,15 @@ function createImageFile(artId, image) {
   const name = 'artwork-' + (artId < 10 ? '0' : '') + artId + '.' + IMAGE_EXTENSIONS[image.mimeType];
   const blob = Utilities.newBlob(Utilities.base64Decode(image.data), image.mimeType, name);
   return getArtworkFolder().createFile(blob).getId();
+}
+
+/**
+ * Run this once from the Apps Script editor (select it, press Run, then Allow) so the Web App
+ * may save uploaded artwork to Google Drive. It also creates the artwork folder.
+ */
+function authorizeDrive() {
+  const folder = getArtworkFolder();
+  console.log('Drive access OK. Artwork folder: ' + folder.getUrl());
 }
 
 function getArtworkFolder() {

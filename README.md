@@ -1,6 +1,6 @@
 # Yearbook Art Vote
 
-A public voting page for picking the favorite of 10 yearbook artworks.
+A public voting page for picking the favorite of 11 yearbook artworks.
 
 - **Website:** static files hosted free on GitHub Pages.
 - **Votes:** saved to a Google Sheet that only you can see, through a small Google Apps Script.
@@ -11,7 +11,7 @@ A public voting page for picking the favorite of 10 yearbook artworks.
 ```
 index.html  styles.css  app.js  vote-logic.js   ← the website
 config.js                                        ← your settings: backend URL, titles, image files
-images/01.svg … 10.svg                           ← placeholders; replace with the real artwork
+images/01.svg … 11.svg                           ← placeholders; replace with the real artwork
 apps-script/Code.gs                              ← the Google Sheet backend (deadline lives here)
 tests/                                           ← npm test
 ```
@@ -45,12 +45,15 @@ tests/                                           ← npm test
 Edit `config.js`:
 
 - `scriptUrl` → paste the Web app URL.
-- `artworks` → default titles and placeholder images. Keep exactly 10 entries (ids 1–10).
+- `artworks` → default titles and placeholder images. Keep exactly 11 entries (ids 1–11).
 
 ### Upload the artwork (organizers)
 
+**First time only:** the script owner opens the Apps Script editor, picks **authorizeDrive** in the function
+menu, presses **Run** and clicks **Allow**. Until then uploads fail with *Could not save the image to Google Drive*.
+
 Open the site, click **Organizer login** at the bottom (or go to `…/admin.html`), and log in with the
-login from step 7 (default **admin** / **admin**). For each of the 10 slots: choose an image (JPG, PNG or WebP),
+login from step 7 (default **admin** / **admin**). For each of the 11 slots: choose an image (JPG, PNG or WebP),
 check the preview, type the title and artist, and press **Save**. Images are resized to 1200 px in the browser,
 stored in a Drive folder called **Yearbook Vote Artwork**, and titles go to the Sheet's **Artworks** tab.
 Voters see the new artwork when they reload the page. Slots you don't fill keep their placeholder from `config.js`.
