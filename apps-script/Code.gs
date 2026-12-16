@@ -143,11 +143,18 @@ function recordVote(payload, now) {
   });
 }
 
+/**
+ * Votes live in the first tab, the one the Sheet's link opens: an empty first tab
+ * (a new Sheet's "Sheet1") becomes "Votes"; otherwise "Votes" is inserted in front of it.
+ */
 function getVotesSheet() {
   const book = SpreadsheetApp.getActiveSpreadsheet();
   const existing = book.getSheetByName(VOTES_SHEET);
   if (existing) return existing;
-  const sheet = book.insertSheet(VOTES_SHEET);
+  const first = book.getSheets()[0];
+  const sheet = first && first.getLastRow() === 0
+    ? first.setName(VOTES_SHEET)
+    : book.insertSheet(VOTES_SHEET, 0);
   sheet.appendRow(VOTE_HEADERS);
   sheet.setFrozenRows(1);
   return sheet;

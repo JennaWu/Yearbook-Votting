@@ -28,12 +28,38 @@ function fakeSheet(data) {
 }
 
 /** Loads Code.gs into a sandbox with fake Sheets, Drive, properties and cache. */
-function loadBackend({ admin = { ADMIN_USERNAME: 'teacher', ADMIN_PASSWORD: 's3cret!' } } = {}) {
+function loadBackend({
+  admin = { ADMIN_USERNAME: 'teacher', ADMIN_PASSWORD: 's3cret!' },
+  firstTabRows = [],
+} = {}) {
   const rows = [];
   const tabs = {};
+  const order = [];
+  /** A named tab. Whichever tab ends up as "Votes" is backed by `rows` so tests can inspect it. */
+  const makeTab = (name, data) => {
+    const tab = fakeSheet(data);
+    let tabName = name;
+    tab.getName = () => tabName;
+    tab.setName = (next) => {
+      delete tabs[tabName];
+      tabName = next;
+      tabs[next] = tab;
+      return tab;
+    };
+    tabs[name] = tab;
+    return tab;
+  };
+  // An empty first tab shares `rows`, because the backend should turn it into "Votes".
+  const first = makeTab('Sheet1', firstTabRows.length ? firstTabRows.map((r) => [...r]) : rows);
+  order.push(first);
   const book = {
+    getSheets: () => [...order],
     getSheetByName: (name) => tabs[name] || null,
-    insertSheet: (name) => { tabs[name] = fakeSheet(name === 'Votes' ? rows : []); return tabs[name]; },
+    insertSheet: (name, index) => {
+      const tab = makeTab(name, name === 'Votes' ? rows : []);
+      order.splice(index ?? order.length, 0, tab);
+      return tab;
+    },
   };
 
   const files = new Map();
@@ -88,7 +114,7 @@ function loadBackend({ admin = { ADMIN_USERNAME: 'teacher', ADMIN_PASSWORD: 's3c
   const src = readFileSync(new URL('../apps-script/Code.gs', import.meta.url), 'utf8');
   vm.runInContext(src + '\nthis.api = { recordVote, validateVote, sanitizeCell, tallyVotes, getStatus, parsePayload,'
     + ' handlePost, adminLogin, saveArtwork, listArtworks };', context);
-  return { api: context.api, rows, tabs, files, props, stats, context };
+  return { api: context.api, rows, tabs, book, files, props, stats, context };
 }
 
 const OPEN = new Date('2027-01-01T00:00:00Z');
@@ -157,6 +183,23 @@ test('client: mergeArtworks overlays uploads on config defaults without mutating
 });
 
 // ----- server: voting -----------------------------------------------------------
+
+test('server: the first vote fills the empty first tab, which the Sheet link opens', () => {
+  const { api, rows, book } = loadBackend();
+  assert.equal(api.recordVote(goodVote, OPEN).ok, true);
+  assert.equal(book.getSheets().length, 1);
+  assert.equal(book.getSheets()[0].getName(), 'Votes');
+  assert.deepEqual(rows[0], ['Timestamp', 'Name', 'Email', 'Artwork ID']);
+  assert.equal(rows.length, 2);
+});
+
+test('server: if the first tab already has data, votes go to a new first tab', () => {
+  const { api, rows, book, tabs } = loadBackend({ firstTabRows: [['notes']] });
+  assert.equal(api.recordVote(goodVote, OPEN).ok, true);
+  assert.deepEqual(book.getSheets().map((t) => t.getName()), ['Votes', 'Sheet1']);
+  assert.equal(rows.length, 2);
+  assert.equal(tabs.Sheet1.getLastRow(), 1);
+});
 
 test('server: records a valid vote with normalized email', () => {
   const { api, rows } = loadBackend();
